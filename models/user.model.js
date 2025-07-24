@@ -23,6 +23,10 @@ const userSchema = new mongoose.Schema({ // Définition du schéma pour les util
         minlength: 6,
         maxlength: 1024,
     },
+    picture: {
+        type: String,
+        default: "./uploads/profil/random-user.png"
+    },
     bio: {
         type: String,
         maxLenght: 1024
@@ -36,8 +40,8 @@ const userSchema = new mongoose.Schema({ // Définition du schéma pour les util
     likes: {
         type: [String],
     }
-}, 
-{ timestamps: true } // Ajoute des champs de timestamps pour createdAt et updatedAt
+},
+    { timestamps: true } // Ajoute des champs de timestamps pour createdAt et updatedAt
 )
 
 module.exports = mongoose.model('User', userSchema); // Exportation du modèle utilisateur pour l'utiliser dans d'autres fichiers
