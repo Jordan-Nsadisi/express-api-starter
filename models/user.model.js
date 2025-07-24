@@ -1,0 +1,26 @@
+const mongoose = require('mongoose'); // Importation du module mongoose pour gérer la base de données MongoDB
+const { isEmail } = require('validator'); // Importation du module validator pour valider les emails
+
+const userSchema = new mongoose.Schema({ // Définition du schéma pour les utilisateurs
+    pseudo: {
+        type: String,
+        required: true,
+        trim: true,
+        minlength: 2,
+        maxlength: 20,
+    },
+    email: {
+        type: String,
+        required: true,
+        trim: true,
+        unique: true,
+        lowercase: true, // Convertit l'email en minuscules
+        validate: [isEmail, 'Please enter a valid email address'], // Valide que l'email est au format correct
+    },
+    password: {
+        type: String,
+        required: true,
+        minlength: 6,
+        maxlength: 12,
+    },
+})
