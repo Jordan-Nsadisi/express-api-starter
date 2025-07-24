@@ -2,10 +2,13 @@
 
 const express = require('express'); //importation du module express
 const userRoutes = require('./routes/user.routes.js'); //importation des routes des utilisateurs
-require('dotenv').config({path: './config/.env'}); //importation du module dotenv pour gérer les variables d'environnement
+require('dotenv').config({ path: './config/.env' }); //importation du module dotenv pour gérer les variables d'environnement
 require('./config/db'); //importation du fichier de configuration de la base de données
 const app = express(); //création de l'application express
 
+// middleware pour lire les données JSON et formulaire
+app.use(express.json()); // pour parser les données JSON
+app.use(express.urlencoded({ extended: true })); // pour parser les données de formulaire
 
 
 

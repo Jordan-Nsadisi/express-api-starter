@@ -24,3 +24,5 @@ const userSchema = new mongoose.Schema({ // Définition du schéma pour les util
         maxlength: 12,
     },
 })
+
+module.exports = mongoose.model('User', userSchema); // Exportation du modèle utilisateur pour l'utiliser dans d'autres fichiers
