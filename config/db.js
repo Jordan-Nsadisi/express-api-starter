@@ -4,6 +4,6 @@ const mongoose = require('mongoose'); //importation du module mongoose pour gér
 
 
 mongoose
-    .connect("mongodb+srv://astro17nsadisi:projet1mern@cluster0.qmxrstt.mongodb.net/mern-project") //connexion à la base de données MongoDB avec l'URL de connexion reçue de MongoDB Atlas)
+    .connect("mongodb+srv://" + process.env.DB_USER_PASS + "@cluster0.qmxrstt.mongodb.net/mern-project") //connexion à la base de données MongoDB avec l'URL de connexion reçue de MongoDB Atlas)
     .then(() => console.log('MongoDB connected successfully')) //message de confirmation que la connexion à la base de données est réussie
     .catch((err) => console.error('MongoDB connection error:', err)) //message d'erreur si la connexion à la base de données échoue
