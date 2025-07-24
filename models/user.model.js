@@ -46,10 +46,10 @@ const userSchema = new mongoose.Schema({ // Définition du schéma pour les util
 )
 
 //play function before save into DB, for hash password
-userSchema.pre("save", async function (next) {
-    const crypt = await bcrypt.genSalt();
-    this.password = await bcrypt.hash(this.password, crypt);
-    next()
+userSchema.pre("save", async function (next) { // Middleware pour hacher le mot de passe avant de sauvegarder l'utilisateur
+    const crypt = await bcrypt.genSalt(); // Génération d'un sel pour le hachage du mot de passe
+    this.password = await bcrypt.hash(this.password, crypt); // Hachage du mot de passe avec le sel généré
+    next(); // Appel de next() pour passer au middleware suivant ou à la sauvegarde
 })
 
 
