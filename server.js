@@ -1,7 +1,7 @@
 //ce fichier est le serveur de l'application, c'est lui qui va lancer l'application et //qui va gérer les requêtes HTTP
 
 const express = require('express'); //importation du module express
-const userRoutes = require('./routes/user.routes'); //importation des routes des utilisateurs
+const userRoutes = require('./routes/user.routes.js'); //importation des routes des utilisateurs
 require('dotenv').config({path: './config/.env'}); //importation du module dotenv pour gérer les variables d'environnement
 require('./config/db'); //importation du fichier de configuration de la base de données
 const app = express(); //création de l'application express
