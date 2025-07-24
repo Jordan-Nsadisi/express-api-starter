@@ -6,6 +6,7 @@ module.exports.signUp = async (
     resp // Réponse HTTP pour envoyer les résultats de l'inscription
 ) => {
     const { pseudo, email, password } = req.body; // Extraction des données de l'utilisateur depuis le corps de la requête
+    console.log("User", req.body);
 
     try {
         const user = await userModel.create({ // Création d'un nouvel utilisateur dans la base de données
