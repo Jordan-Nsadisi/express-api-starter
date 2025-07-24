@@ -3,7 +3,7 @@
 const express = require('express'); //importation du module express
 const app = express(); //création de l'application express
 require('dotenv').config({path: './config/.env'}); //importation du module dotenv pour gérer les variables d'environnement
-
+require('./config/db'); //importation du fichier de configuration de la base de données
 
 
 app.listen(process.env.PORT, () => { //le serveur écoute sur le port 5000 (process.env.PORT est défini dans le fichier .env)
