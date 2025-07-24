@@ -21,9 +21,21 @@ const userSchema = new mongoose.Schema({ // Définition du schéma pour les util
         type: String,
         required: true,
         minlength: 6,
-        maxlength: 12,
+        maxlength: 1024,
     },
-    
+    bio: {
+        type: String,
+        maxLenght: 1024
+    },
+    followers: {
+        type: [String],
+    },
+    following: {
+        type: [String],
+    },
+    likes: {
+        type: [String],
+    }
 }, 
 { timestamps: true } // Ajoute des champs de timestamps pour createdAt et updatedAt
 )
