@@ -23,6 +23,9 @@ const userSchema = new mongoose.Schema({ // Définition du schéma pour les util
         minlength: 6,
         maxlength: 12,
     },
-})
+    
+}, 
+{ timestamps: true } // Ajoute des champs de timestamps pour createdAt et updatedAt
+)
 
 module.exports = mongoose.model('User', userSchema); // Exportation du modèle utilisateur pour l'utiliser dans d'autres fichiers
