@@ -22,7 +22,7 @@ module.exports.userInfos = async (req, resp) => {
     try {
         const userFind = await userModel.findById(req.params.id).select('-password')
         console.log('userFind:', userFind);
-        
+
 
         if (!userFind) {
             return resp.status(404).send('Utilisateur non trouvé');
@@ -34,4 +34,38 @@ module.exports.userInfos = async (req, resp) => {
         resp.status(500).send('Erreur serveur');
     }
 
+}
+
+
+//methode qui met à jour un user
+module.exports.updateUser = async (req, resp) => {
+    if (!ObjectId.isValid(req.params.id)) { //si l'id passé en paramètre n'est pas valide
+        console.log('ID non reconnu : ' + req.params.id); //affiche dans la console l'id non reconnu
+        return resp.status(400).send('ID introuvable' + req.params.id) //renvoi une réponse avec status 400 et un message d'erreur
+    }
+
+    try {
+        // const userUpdate = await userModel.findOneAndUpdate({
+        //     _id: req.params.id //filtre, cherche un utilisateur par son id
+        // }, req.body, { new: true }) //met à jour l'utilisateur avec les nouvelles données
+
+        const updatedUser = await userModel.findByIdAndUpdate(
+            req.params.id, // cherche l'utilisateur par son id
+            { $set: { bio: req.body.bio } }, // met à jour le champ bio avec la nouvelle valeur
+            {
+                new: true, // pour renvoyer le document mis à jour
+                runValidators: true // pour valider les données avant la mise à jour
+                // upsert: true //  si aucun user trouvé, on en crée un nouveau ( dangereux ici !)
+            }
+        )
+
+        if (!updatedUser) {
+            return resp.status(404).send('Utilisateur non trouvé');
+        }
+
+        resp.status(200).send(updatedUser); //renvoi une réponse avec status 200 et les données de l'utilisateur mis à jour
+    } catch (error) {
+        console.error('Erreur serveur dans updateUser:', error);
+        resp.status(500).json({ message: error.message || 'Erreur serveur inconnue' });
+    }
 }
