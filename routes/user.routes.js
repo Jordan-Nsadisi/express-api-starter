@@ -8,5 +8,6 @@ router.post('/register', authController.signUp); // Route url pour l'inscription
 
 //user DB (ensemble des routes crud pour le user)
 router.get('/', userController.getAllUsers) //route pour renvoyer les users
+router.get('/:id', userController.userInfos) //route pour renvoyer un user par rapport à son id
 
 module.exports = router; // Exportation du routeur pour l'utiliser dans le fichier server.js

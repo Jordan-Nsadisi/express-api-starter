@@ -1,10 +1,37 @@
 // ce fichier est le controller CRUD des utilisateurs, sans C(create)
 
 const userModel = require('../models/user.model'); // Importation du modèle utilisateur pour interagir avec la base de données
+const { param } = require('../routes/user.routes');
 const ObjectId = require('mongoose').Types.ObjectId // controle des Id reconnue par la bd
 
 //methode qui renvois les users
 module.exports.getAllUsers = async (req, resp) => {
     const users = await userModel.find().select('-password') //dans le document de userModel, tu me find et me recupère tout les users, excepté leurs mot de passes
     resp.status(200).json(users) //tu me renvoi une response avec status 200 et les datas des users en json
+}
+
+//methode qui renvois un user par rapport à son id
+module.exports.userInfos = async (req, resp) => {
+    console.log(req.params);
+
+    if (!ObjectId.isValid(req.params.id)) { //si l'id n'est pas valide
+        console.log('ID non reconnu : ' + req.params.id); //affiche dans la console l'id non reconnu
+        return resp.status(400).send('ID introuvable' + req.params.id) //renvoi une réponse avec status 400 et un message d'erreur
+    }
+
+    try {
+        const userFind = await userModel.findById(req.params.id).select('-password')
+        console.log('userFind:', userFind);
+        
+
+        if (!userFind) {
+            return resp.status(404).send('Utilisateur non trouvé');
+        }
+
+        resp.status(200).send(userFind)//renvoi une réponse avec status 200 et les données de l'utilisateur trouvé, sans mot de passe
+    } catch (error) {
+        console.log('Erreur lors de la recherche de l’utilisateur :', error);
+        resp.status(500).send('Erreur serveur');
+    }
+
 }
