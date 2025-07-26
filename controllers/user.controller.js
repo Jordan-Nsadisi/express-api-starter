@@ -69,3 +69,27 @@ module.exports.updateUser = async (req, resp) => {
         resp.status(500).json({ message: error.message || 'Erreur serveur inconnue' });
     }
 }
+
+
+//methode qui supprime un user
+module.exports.deleteUser = async (req, resp) => {
+    const { id } = req.params; //destructuration de l'id passé en paramètre
+
+    if (!ObjectId.isValid(req.params.id)) { //si l'id passé en paramètre n'est pas valide
+        console.log('ID non reconnu : ' + req.params.id); //affiche dans la console l'id non reconnu
+        return resp.status(400).send('ID introuvable' + req.params.id) //renvoi une réponse avec status 400 et un message d'erreur
+    }
+
+    try {
+        const userDelete = await userModel.findByIdAndDelete(id).exec(); //cherche l'utilisateur par son id et le supprime
+
+        if (!userDelete) {
+            return resp.status(404).send('Utilisateur non trouvé');
+        }
+        console.log('Utilisateur supprimé :', userDelete); //affiche dans la console l'utilisateur supprimé
+        resp.status(200).send('Utilisateur supprimé'); //renvoi une réponse avec status 200 et un message de confirmation de suppression
+    } catch (error) {
+        console.error('Erreur serveur dans deleteUser:', error);
+        resp.status(500).json({ message: error.message || 'Erreur serveur inconnue' });
+    }
+}
