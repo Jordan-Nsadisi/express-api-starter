@@ -1,5 +1,15 @@
 //ce fichier gère la logique de l'authentification des utilisateurs
 const userModel = require('../models/user.model'); // Importation du modèle utilisateur pour interagir avec la base de données
+const jwt = require('jsonwebtoken') //importation de la lib jwt pour l'authentification
+
+const createToken = (id) => { // Fonction pour créer un token JWT
+    // Cette fonction prend un identifiant d'utilisateur et génère un token JWT
+    return jwt.sign( // Création du token avec l'ID de l'utilisateur. Le token contient l'ID de l'utilisateur et est signé avec une clé secrète
+        { id }, // Payload du token contenant l'ID de l'utilisateur
+        process.env.TOKEN_SECRET, // Clé secrète pour signer le token, stockée dans les variables d'environnement
+        { expiresIn: '24h' } // Le token expirera après 24 heures
+    )
+}
 
 //methode d'inscription
 module.exports.signUp = async (
