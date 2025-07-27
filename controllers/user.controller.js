@@ -93,3 +93,106 @@ module.exports.deleteUser = async (req, resp) => {
         resp.status(500).json({ message: error.message || 'Erreur serveur inconnue' });
     }
 }
+
+
+
+
+//methode pour follow un user
+module.exports.followUser = async (req, resp) => {
+    const { id } = req.params; //destructuration de l'id passé en paramètre
+
+    //verification des ids si existants
+    if (!ObjectId.isValid(req.params.id) || !ObjectId.isValid(req.body.idToFollow)) {
+        console.log('ID non reconnu : ' + id, req.body.idToFollow);
+        return resp.status(400).send('ID introuvable' + id || req.body.idToFollow)
+    }
+
+    try {
+
+        //add to the follower list de la personne qui suit
+        await userModel.findByIdAndUpdate(
+            id, //on recupère l'id de la personne qui veut suivre, recupèrer depuis le destructuring du req.params.id
+            {
+                $addToSet: {
+                    following: req.body.idToFollow
+                }
+            },
+            {
+                new: true, // pour renvoyer le document mis à jour
+                runValidators: true // pour valider les données avant la mise à jour
+                // upsert: true //  si aucun user trouvé, on en crée un nouveau ( dangereux ici !)
+            }
+        )
+
+        //add to following list de la personne qui est suivie
+        await userModel.findByIdAndUpdate(
+            req.body.idToFollow,
+            {
+                $addToSet: {
+                    followers: id
+                }
+            },
+            {
+                new: true, // pour renvoyer le document mis à jour
+                runValidators: true // pour valider les données avant la mise à jour
+                // upsert: true //  si aucun user trouvé, on en crée un nouveau ( dangereux ici !)
+            }
+        )
+
+        return resp.status(200).json({ message: "Follow OK" })
+        
+    } catch (error) {
+        console.error('Erreur serveur dans followUser:', error);
+        resp.status(500).json({ message: error.message || 'Erreur serveur inconnue' });
+    }
+}
+
+
+
+//methode pour unfollow un user
+module.exports.unFollowUser = async (req, resp) => {
+    const { id } = req.params; //destructuration de l'id passé en paramètre
+
+    //verification des ids si existants
+    if (!ObjectId.isValid(req.params.id) || !ObjectId.isValid(req.body.idToUnFollow)) {
+        console.log('ID non reconnu : ' + id, req.body.idToUnFollow);
+        return resp.status(400).send('ID introuvable' + id || req.body.idToUnFollow)
+    }
+
+    try {
+        //delete to the follower list de la personne qui suit
+        await userModel.findByIdAndUpdate(
+            id, //on recupère l'id de la personne qui veut suivre, recupèrer depuis le destructuring du req.params.id
+            {
+                $pull: {
+                    following: req.body.idToUnFollow
+                }
+            },
+            {
+                new: true, // pour renvoyer le document mis à jour
+                runValidators: true // pour valider les données avant la mise à jour
+                // upsert: true //  si aucun user trouvé, on en crée un nouveau ( dangereux ici !)
+            }
+        )
+
+        //add to following list de la personne qui est suivie
+        await userModel.findByIdAndUpdate(
+            req.body.idToUnFollow,
+            {
+                $pull: {
+                    followers: id
+                }
+            },
+            {
+                new: true, // pour renvoyer le document mis à jour
+                runValidators: true // pour valider les données avant la mise à jour
+            }
+        )
+
+        return resp.status(200).json({ message: "Unfollow OK" })
+
+    } catch (error) {
+        console.error('Erreur serveur dans deleteUser:', error);
+        resp.status(500).json({ message: error.message || 'Erreur serveur inconnue' });
+    }
+}
