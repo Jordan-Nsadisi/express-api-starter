@@ -1,6 +1,7 @@
 //ce fichier gère la logique de l'authentification des utilisateurs
 const userModel = require('../models/user.model'); // Importation du modèle utilisateur pour interagir avec la base de données
 
+//methode d'inscription
 module.exports.signUp = async (
     req, // Requête HTTP contenant les données de l'utilisateur
     resp // Réponse HTTP pour envoyer les résultats de l'inscription
