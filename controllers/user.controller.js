@@ -113,8 +113,8 @@ module.exports.followUser = async (req, resp) => {
         await userModel.findByIdAndUpdate(
             id, //on recupère l'id de la personne qui veut suivre, recupèrer depuis le destructuring du req.params.id
             {
-                $addToSet: {
-                    following: req.body.idToFollow
+                $addToSet: { // $addToSet permet d'ajouter un élément à un tableau sans le dupliquer
+                    following: req.body.idToFollow // on ajoute l'id de la personne à suivre dans le tableau following
                 }
             },
             {
@@ -126,10 +126,10 @@ module.exports.followUser = async (req, resp) => {
 
         //add to following list de la personne qui est suivie
         await userModel.findByIdAndUpdate(
-            req.body.idToFollow,
+            req.body.idToFollow, //on recupère l'id de la personne à suivre, recupèrer depuis le destructuring du req.body.idToFollow
             {
                 $addToSet: {
-                    followers: id
+                    followers: id // on ajoute l'id de la personne qui suit dans le tableau followers
                 }
             },
             {
@@ -140,7 +140,7 @@ module.exports.followUser = async (req, resp) => {
         )
 
         return resp.status(200).json({ message: "Follow OK" })
-        
+
     } catch (error) {
         console.error('Erreur serveur dans followUser:', error);
         resp.status(500).json({ message: error.message || 'Erreur serveur inconnue' });
@@ -164,7 +164,7 @@ module.exports.unFollowUser = async (req, resp) => {
         await userModel.findByIdAndUpdate(
             id, //on recupère l'id de la personne qui veut suivre, recupèrer depuis le destructuring du req.params.id
             {
-                $pull: {
+                $pull: { // $pull permet de supprimer un élément d'un tableau
                     following: req.body.idToUnFollow
                 }
             },
