@@ -9,9 +9,9 @@ module.exports.signUpError = (err) => {
         errors.pseudo = 'Pseudo incorrect ou déjà pris'; // Erreur pour le pseudo
     }
 
-    // if (err.message.includes('email')) { // Vérifie si l'erreur concerne l'email
-    //     errors.email = 'Email incorrect ou déjà pris'; // Erreur pour l'email
-    // }
+    if (err.message.includes('email')) { // Vérifie si l'erreur concerne l'email
+        errors.email = 'Email incorrect ou déjà pris'; // Erreur pour l'email
+    }
 
     if (err.message.includes('password')) { // Vérifie si l'erreur concerne le mot de passe
         errors.password = 'Le mot de passe doit faire au moins 6 caractères'; // Erreur pour le mot de passe
