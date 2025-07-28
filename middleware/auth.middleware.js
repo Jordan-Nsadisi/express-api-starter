@@ -45,6 +45,7 @@ module.exports.requireAuth = (req, resp, next) => { // Middleware pour exiger l'
                 console.log(err);
                 resp.status(401).json({ error: 'Non autorisé' }); // Envoie une réponse d'erreur 401
             } else { // Si le token est valide
+                resp.locals.user = decodedToken
                 console.log(decodedToken.id) // Affiche l'ID de l'utilisateur dans la console
                 next(); // Passe au middleware suivant
             }
