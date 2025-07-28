@@ -10,7 +10,7 @@ module.exports.signUpError = (err) => {
     }
 
     if (err.message.includes('email')) { // Vérifie si l'erreur concerne l'email
-        errors.email = 'Email incorrect ou déjà pris'; // Erreur pour l'email
+        errors.email = 'Please enter a valid email address'; // Erreur pour l'email
     }
 
     if (err.message.includes('password')) { // Vérifie si l'erreur concerne le mot de passe
@@ -25,7 +25,6 @@ module.exports.signUpError = (err) => {
         if (err.keyValue.email) {
             errors.email = 'Cet email est déjà enregistré'; // Erreur pour l'email
         }
-        return errors; // Retourne les erreurs
     }
 
     return errors; // Retourne les erreurs, actuellement vide
