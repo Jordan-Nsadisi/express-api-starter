@@ -1,5 +1,5 @@
 //fichier qui gère les erreurs
-
+//TODO//utiliser les bonnes pratiques actuels de gestions d'erreurs sur un projet réel
 //erreurs lors de l'inscription
 module.exports.signUpError = (err) => {
 
