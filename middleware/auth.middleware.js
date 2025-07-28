@@ -17,7 +17,7 @@ module.exports.checkUser = (req, resp, next) => { // Middleware pour vérifier l
             } else { // Si le token est valide
                 let user = await userModel.findById(decodedToken.id); // Recherche de l'utilisateur dans la base de données
                 resp.locals.user = user; // Stocke l'utilisateur dans les variables locales de la réponse
-                console.log(user);
+                console.log(resp.locals.user); // Affiche l'utilisateur dans la console
                 next(); // Passe au middleware suivant
             }
         });
