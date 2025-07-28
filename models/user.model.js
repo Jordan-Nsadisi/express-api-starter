@@ -53,22 +53,22 @@ userSchema.pre("save", async function (next) { // Middleware pour hacher le mot 
 })
 
 //play function pour decrypter le mot de passe pendant le login
-userSchema.statics.login = async function (email, password) {
+userSchema.statics.login = async function (email, password) { 
 
-    const user = await this.findOne({ email })
+    const user = await this.findOne({ email }) // Recherche d'un utilisateur avec l'email fourni
 
-    if (user) {
+    if (user) { 
 
-        const auth = await bcrypt.compare(password, user.password)
+        const auth = await bcrypt.compare(password, user.password) // Comparaison du mot de passe fourni avec le mot de passe haché dans la base de données
 
-        if (auth) {
-            return user
+        if (auth) { // Si la comparaison est réussie, l'utilisateur est authentifié
+            return user // Retourne l'utilisateur authentifié
         }
 
-        throw Error('incorrect password')
+        throw Error('incorrect password') // Si le mot de passe est incorrect, une erreur est levée
     }
 
-    throw Error('incorrect email')
+    throw Error('incorrect email') // Si aucun utilisateur n'est trouvé avec l'email fourni, une erreur est levée
 }
 
 
