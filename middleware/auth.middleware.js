@@ -31,3 +31,26 @@ module.exports.checkUser = (req, resp, next) => { // Middleware pour vérifier l
         resp.status(400).json('Erreur de vérification du token'); // Envoie une réponse d'erreur si une exception est levée
     }
 }
+
+
+
+module.exports.requireAuth = (req, resp, next) => { // Middleware pour exiger l'authentification
+    const token = req.cookies.jwt; // Récupération du token JWT depuis les cookies
+
+    if (token) { // Si un token est présent
+
+        jwt.verify(token, process.env.TOKEN_SECRET, async (err, decodedToken) => { // Vérification du token
+
+            if (err) { // Si une erreur survient lors de la vérification
+                console.log(err);
+                resp.status(401).json({ error: 'Non autorisé' }); // Envoie une réponse d'erreur 401
+            } else { // Si le token est valide
+                console.log(decodedToken.id) // Affiche l'ID de l'utilisateur dans la console
+                next(); // Passe au middleware suivant
+            }
+        });
+    } else { // Si aucun token n'est présent
+        console.log('Aucun token trouvé');
+        resp.status(401).json({ error: 'Aucun token trouver' }); // Envoie une réponse d'erreur 401
+    }
+}
