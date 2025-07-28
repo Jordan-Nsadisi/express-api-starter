@@ -37,9 +37,9 @@ module.exports.signUp = async (
             pseudo: user.pseudo // Envoi du pseudo de l'utilisateur dans la réponse
         })
 
-    } catch (error) {
-        console.error(error);
-        return resp.status(500).json({ error: 'Une erreur est survenue pendant l\'inscription' }); // Envoi d'une réponse d'erreur au client
+    } catch (err) {
+        console.error(err);
+        return resp.status(500).json(err); // Envoi d'une réponse d'erreur au client
     }
 }
 
