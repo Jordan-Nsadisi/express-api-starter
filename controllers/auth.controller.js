@@ -20,6 +20,13 @@ module.exports.signUp = async (
     console.log("User", req.body);
 
     try {
+
+        // Vérifie si un utilisateur avec cet email existe déjà
+        const existingUser = await userModel.findOne({ email });
+        if (existingUser) {
+            return resp.status(409).json({ error: 'Email déjà utilisé' });
+        }
+
         const user = await userModel.create({ // Création d'un nouvel utilisateur dans la base de données
             pseudo, // Pseudo de l'utilisateur
             email, // Email de l'utilisateur
