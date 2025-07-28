@@ -52,5 +52,24 @@ userSchema.pre("save", async function (next) { // Middleware pour hacher le mot 
     next(); // Appel de next() pour passer au middleware suivant ou à la sauvegarde
 })
 
+//play function pour decrypter le mot de passe pendant le login
+userSchema.statics.login = async function (email, password) {
+
+    const user = await this.findOne({ email })
+
+    if (user) {
+
+        const auth = await bcrypt.compare(password, user.password)
+
+        if (auth) {
+            return user
+        }
+
+        throw Error('incorrect password')
+    }
+
+    throw Error('incorrect email')
+}
+
 
 module.exports = mongoose.model('User', userSchema); // Exportation du modèle utilisateur pour l'utiliser dans d'autres fichiers
