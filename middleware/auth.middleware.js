@@ -1,7 +1,28 @@
 const userModel = require('../models/user.model')
 const jwt = require('jsonwebtoken')
 
-module.exports.checkUser = (req, resp, next) => {
-    const token = req.coockies.jwt
-    
+module.exports.checkUser = (req, resp, next) => { // Middleware pour vérifier l'authentification de l'utilisateur
+    const token = req.cookies.jwt; // Récupération du token JWT depuis les cookies
+
+    if (token) { // Si un token est présent
+
+        jwt.verify(token, process.env.TOKEN_SECRET, async (err, decodedToken) => { // Vérification du token
+
+            if (err) { // Si une erreur survient lors de la vérification
+                console.log(err);
+                resp.locals.user = null; // Pas d'utilisateur authentifié. les .locals sont des variables locales de la réponse, c'est à dire qu'elles sont accessibles dans les autres middlewares et dans les routes
+                resp.cookies('jwt', '', { maxAge: 1 }); // Supprime le cookie jwt
+                next() //continue au middleware suivant
+
+            } else { // Si le token est valide
+                let user = await userModel.findById(decodedToken.id); // Recherche de l'utilisateur dans la base de données
+                resp.locals.user = user; // Stocke l'utilisateur dans les variables locales de la réponse
+                console.log(user);
+                next(); // Passe au middleware suivant
+            }
+        });
+    } else { // Si aucun token n'est présent
+        resp.locals.user = null; // Pas d'utilisateur authentifié
+        next(); // Passe au middleware suivant
+    }
 }
