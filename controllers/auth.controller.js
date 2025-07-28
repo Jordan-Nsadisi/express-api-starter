@@ -1,6 +1,7 @@
 //ce fichier gère la logique de l'authentification des utilisateurs
 const userModel = require('../models/user.model'); // Importation du modèle utilisateur pour interagir avec la base de données
-const jwt = require('jsonwebtoken') //importation de la lib jwt pour l'authentification
+const jwt = require('jsonwebtoken'); //importation de la lib jwt pour l'authentification
+const { signUpError } = require('../utils/errors.utils');
 
 const createToken = (id) => { // Fonction pour créer un token JWT
     // Cette fonction prend un identifiant d'utilisateur et génère un token JWT
@@ -22,10 +23,10 @@ module.exports.signUp = async (
     try {
 
         // Vérifie si un utilisateur avec cet email existe déjà
-        const existingUser = await userModel.findOne({ email });
-        if (existingUser) {
-            return resp.status(409).json({ error: 'Email déjà utilisé' });
-        }
+        // const existingUser = await userModel.findOne({ email });
+        // if (existingUser) {
+        //     return resp.status(409).json({ error: 'Email déjà utilisé' });
+        // }
 
         const user = await userModel.create({ // Création d'un nouvel utilisateur dans la base de données
             pseudo, // Pseudo de l'utilisateur
@@ -38,8 +39,11 @@ module.exports.signUp = async (
         })
 
     } catch (err) {
+
+        const errors = signUpError(err); // Appel de la fonction pour gérer les erreurs d'inscription
+
         console.error(err);
-        return resp.status(500).json(err); // Envoi d'une réponse d'erreur au client
+        return resp.status(500).json({ errors }); // Envoi d'une réponse d'erreur au client
     }
 }
 
