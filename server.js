@@ -14,7 +14,7 @@ app.use(express.urlencoded({ extended: true })); // pour parser les données de 
 app.use(cookieParser()); // middleware pour lire les cookies
 
 //middleware pour l'auth avec jwt
-app.get('*', checkUser); // Vérifie l'authentification de l'utilisateur pour toutes les requêtes entrantes
+app.get(/^\/api\/user(\/.*)?$/, checkUser) // Vérifie l'authentification de l'utilisateur pour toutes les requêtes entrantes
 
 //route de l'application, c'est ici que l'on va définir les routes de l'application
 app.use('/api/user', userRoutes); //route pour les utilisateurs, c'est ici que l'on va gérer les requêtes liées aux utilisateurs
