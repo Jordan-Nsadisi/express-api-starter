@@ -55,7 +55,12 @@ module.exports.signIn = async (req, resp) => {
         resp.cookie( // Envoi du token dans un cookie HTTP
             'jwt', // Le nom du cookie est 'jwt'
             token, // Le cookie contient le token JWT
-            { httpOnly: true, maxAge: 3 * 24 * 60 * 60 * 1000 } // Le cookie est HTTP only et expire après 3 jours
+            {
+                httpOnly: true,
+                maxAge: 3 * 24 * 60 * 60 * 1000, // Le cookie expire après 3 jours
+                // secure: true, // En production, il est recommandé d'utiliser HTTPS pour sécuriser le cookie
+                // sameSite: "Strict", // Le cookie est envoyé uniquement pour les requêtes du même site
+            }
         )
 
         resp.status(200).json({ user: user._id }) // Envoi de l'ID de l'utilisateur dans la réponse
@@ -87,7 +92,7 @@ module.exports.signIn = async (req, resp) => {
 module.exports.logout = (req, resp) => {
     try {
         resp.cookie( // Suppression du cookie JWT en le définissant avec une durée de vie maximale de 1 milliseconde
-            'jwt', 
+            'jwt',
             '', // Le cookie est vide pour le supprimer
             { maxAge: 1 }
         )
