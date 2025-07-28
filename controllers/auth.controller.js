@@ -82,3 +82,21 @@ module.exports.signIn = async (req, resp) => {
 //         resp.status(500).json({ error: 'Une erreur est survenue pendant la connexion' }); // Envoi d'une réponse d'erreur au client
 //     }
 // }
+
+//methode pour se deconnecter
+module.exports.logout = (req, resp) => {
+    try {
+        resp.cookie( // Suppression du cookie JWT en le définissant avec une durée de vie maximale de 1 milliseconde
+            'jwt', 
+            '', // Le cookie est vide pour le supprimer
+            { maxAge: 1 }
+        )
+
+        // resp.redirect('/')
+        resp.status(200).json({ message: 'Déconnexion réussie' }); // Envoi d'une réponse de succès au client
+        console.log('user déconnecté'); // Log de la déconnexion de l'utilisateur
+    } catch (error) {
+        console.error('Erreur lors de la déconnexion', error);
+        resp.status(500).json({ error: 'Une erreur est survenue pendant la déconnexion' }); // Envoi d'une réponse d'erreur au client
+    }
+}

@@ -6,6 +6,7 @@ const userController = require('../controllers/user.controller.js') // Importati
 //auth
 router.post('/register', authController.signUp); // Route url pour l'inscription des utilisateurs
 router.post('/login', authController.signIn) //route pour se connecter
+router.get('/logout', authController.logout) //route pour se deconnecter
 
 //user DB (ensemble des routes crud pour le user)
 router.get('/', userController.getAllUsers) //route pour renvoyer les users
