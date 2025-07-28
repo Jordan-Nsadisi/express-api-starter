@@ -1,7 +1,7 @@
 //ce fichier gère la logique de l'authentification des utilisateurs
 const userModel = require('../models/user.model'); // Importation du modèle utilisateur pour interagir avec la base de données
 const jwt = require('jsonwebtoken'); //importation de la lib jwt pour l'authentification
-const { signUpError } = require('../utils/errors.utils');
+const { signUpError, signInErrors } = require('../utils/errors.utils');
 
 const createToken = (id) => { // Fonction pour créer un token JWT
     // Cette fonction prend un identifiant d'utilisateur et génère un token JWT
@@ -42,7 +42,7 @@ module.exports.signUp = async (
 
         const errors = signUpError(err); // Appel de la fonction pour gérer les erreurs d'inscription
 
-        console.error(err);
+        console.error(errors);
         return resp.status(500).json({ errors }); // Envoi d'une réponse d'erreur au client
     }
 }
@@ -71,8 +71,10 @@ module.exports.signIn = async (req, resp) => {
         console.log('user connecté', user._id); // Log de l'ID de l'utilisateur connecté
 
     } catch (error) {
-        console.log('erreur lors de la connexion', error)
-        resp.status(500).json({ error: 'Une erreur est survenue pendant la connexion' }); // Envoi d'une réponse d'erreur au client
+        const errors = signInErrors(error) // Appel de la fonction pour gérer les erreurs de connexion
+
+        console.log('erreur lors de la connexion', errors)
+        resp.status(500).json({ errors }); // Envoi d'une réponse d'erreur au client
     }
 }
 // //methode pour se connecter

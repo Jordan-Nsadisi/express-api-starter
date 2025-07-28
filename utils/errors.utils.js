@@ -17,7 +17,7 @@ module.exports.signUpError = (err) => {
         errors.password = 'Le mot de passe doit faire au moins 6 caractères'; // Erreur pour le mot de passe
     }
 
-    
+
     if (err.code === 11000) { // Vérifie si l'erreur est due à une clé dupliquée (email ou pseudo déjà utilisé)
         if (err.keyValue.pseudo) {
             errors.pseudo = 'Ce pseudo est déjà pris'; // Erreur pour le pseudo
@@ -28,4 +28,16 @@ module.exports.signUpError = (err) => {
     }
 
     return errors; // Retourne les erreurs, actuellement vide
+}
+
+
+//erreurs lors de la connexion
+module.exports.signInErrors = (err) => {
+    let errors = { email: "", password: "" }
+
+    if (err.message.includes("email")) errors.email = "Email inconnue"
+
+    if (err.password.includes("password")) errors.password = "Le mot de passe ne correspond pas"
+
+    return errors
 }
