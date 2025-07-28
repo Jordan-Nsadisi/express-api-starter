@@ -2,6 +2,7 @@
 
 const express = require('express'); //importation du module express
 const userRoutes = require('./routes/user.routes.js'); //importation des routes des utilisateurs
+const postRoutes = require('./routes/post.route.js'); //importation des routes des posts
 const cookieParser = require('cookie-parser');
 require('dotenv').config({ path: './config/.env' }); //importation du module dotenv pour gérer les variables d'environnement
 require('./config/db'); //importation du fichier de configuration de la base de données
@@ -21,6 +22,7 @@ app.get('/jwtid', requireAuth, (req, resp) => { // Route pour obtenir l'ID de l'
 
 //route de l'application, c'est ici que l'on va définir les routes de l'application
 app.use('/api/user', userRoutes); //route pour les utilisateurs, c'est ici que l'on va gérer les requêtes liées aux utilisateurs
+app.use('/api/post', postRoutes) //route pour les posts
 
 
 
