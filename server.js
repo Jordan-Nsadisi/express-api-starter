@@ -5,7 +5,7 @@ const userRoutes = require('./routes/user.routes.js'); //importation des routes 
 const cookieParser = require('cookie-parser');
 require('dotenv').config({ path: './config/.env' }); //importation du module dotenv pour gérer les variables d'environnement
 require('./config/db'); //importation du fichier de configuration de la base de données
-const { checkUser } = require('./middleware/auth.middleware.js') //importation du middleware d'authentification
+const { checkUser, requireAuth } = require('./middleware/auth.middleware.js') //importation du middleware d'authentification
 const app = express(); //création de l'application express
 
 // middleware pour lire les données JSON et formulaire
@@ -15,6 +15,9 @@ app.use(cookieParser()); // middleware pour lire les cookies
 
 //middleware pour l'auth avec jwt
 app.get(/^\/api\/user(\/.*)?$/, checkUser) // Vérifie l'authentification de l'utilisateur pour toutes les requêtes entrantes
+app.get('/jwtid', requireAuth, (req, resp) => { // Route pour obtenir l'ID de l'utilisateur authentifié
+    resp.status(200).json(resp.locals.user); // Envoie l'ID de l'utilisateur dans la réponse
+});
 
 //route de l'application, c'est ici que l'on va définir les routes de l'application
 app.use('/api/user', userRoutes); //route pour les utilisateurs, c'est ici que l'on va gérer les requêtes liées aux utilisateurs
