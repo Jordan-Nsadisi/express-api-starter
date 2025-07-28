@@ -35,3 +35,43 @@ module.exports.signUp = async (
         return resp.status(500).json({ error: 'Une erreur est survenue pendant l\'inscription' }); // Envoi d'une réponse d'erreur au client
     }
 }
+
+
+//methode pour se connecter
+module.exports.signIn = async (req, resp) => {
+    const { email, password } = req.body //destructuring et recuperation des élements à utlisiser
+
+    try {
+        const user = await userModel.login(email, password); // Appel de la méthode de connexion du modèle utilisateur
+        const token = createToken(user._id) // Création d'un token JWT avec l'ID de l'utilisateur connecté
+
+        resp.cookie( // Envoi du token dans un cookie HTTP
+            'jwt', // Le nom du cookie est 'jwt'
+            token, // Le cookie contient le token JWT
+            { httpOnly: true, maxAge: 3 * 24 * 60 * 60 * 1000 } // Le cookie est HTTP only et expire après 3 jours
+        )
+
+        resp.status(200).json({ user: user._id }) // Envoi de l'ID de l'utilisateur dans la réponse
+        console.log('user connecté', user._id); // Log de l'ID de l'utilisateur connecté
+
+    } catch (error) {
+        console.log('erreur lors de la connexion', error)
+        resp.status(500).json({ error: 'Une erreur est survenue pendant la connexion' }); // Envoi d'une réponse d'erreur au client
+    }
+}
+// //methode pour se connecter
+// module.exports.signIn = async (req, resp) => {
+//     const { email, password } = req.body //destructuring et recuperation des élements à utlisiser
+
+//     try {
+//         const userLogin = await userModel.login(email, password); // Appel de la méthode de connexion du modèle utilisateur
+//         if (!userLogin) {
+//             return resp.status(401).json({ error: 'Identifiants invalides' }); // Envoi d'une réponse d'erreur si les identifiants sont invalides
+//         }
+//         const token = jwt.sign({ userId: userLogin._id }, process.env.JWT_SECRET, { expiresIn: '1h' }); // Création d'un token JWT
+//         resp.status(200).json({ token }); // Envoi du token dans la réponse
+//     } catch (error) {
+//         console.error(error);
+//         resp.status(500).json({ error: 'Une erreur est survenue pendant la connexion' }); // Envoi d'une réponse d'erreur au client
+//     }
+// }
