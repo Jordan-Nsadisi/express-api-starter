@@ -6,6 +6,8 @@ router.get('/', postController.readPost) //pour lire tous les posts
 router.post('/', postController.createPost) //pour crée les posts
 router.put('/:id', postController.updatePost) //route pour mettre à jour les posts
 router.delete('/:id', postController.deletePost) //route pour supprimer les posts
+router.patch('/like-post/:id', postController.likePost) //route pour liker un post
+router.patch('/unlike-post/:id', postController.unLikePost) //route pour unliker un post
 
 
 
