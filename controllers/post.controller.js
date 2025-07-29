@@ -1,0 +1,104 @@
+const postModel = require('../models/post.model') //import du model post
+const userModel = require('../models/user.model') //import du model user
+const ObjectId = require('mongoose').Types.ObjectId //controle des Id reconnue par la bd
+
+
+//methode pour crée les posts
+module.exports.createPost = async (req, resp) => {
+
+    const { id } = req.params //recupère l'id du user qui a fais le post
+    const { posterId, message, video } = req.body // Extraction des données de l'utilisateur depuis le corps de la requête
+
+    const newPost = new postModel( //creation d'une nouvelle instance avant stockage
+        {
+            // posterId: id, //id du posteur
+            message: message,
+            video: video,
+            likers: [],
+            comments: []
+
+        })
+
+    try {
+        const posts = await newPost.save() //creation de la nouvelle instance dans la base de donnée
+        console.log('posts:', posts)
+        resp.status(201).json({
+            message: 'Post créé avec succès',
+            post: posts,
+            userId: id
+        })
+
+    } catch (error) {
+        console.log(error)
+        resp.status(500).send(error);
+    }
+}
+
+
+//methode pour lire les posts
+module.exports.readPost = async (req, resp) => {
+    try {
+        const posts = await postModel.find() //dans le document de PostModel, tu me find et me recupère tout les posts
+        resp.status(200).json(posts) //tu me renvoi une response avec status 200 et les datas des users en json
+    } catch (error) {
+        console.log(error)
+        resp.status(500).send(error);
+    }
+}
+
+
+//methode pour update les posts
+module.exports.updatePost = async (req, resp) => {
+
+    if (!ObjectId.isValid(req.params.id)) { //si l'id n'est pas valide
+        console.log('ID non reconnu : ' + req.params.id); //affiche dans la console l'id non reconnu
+        return resp.status(400).send('ID introuvable' + req.params.id) //renvoi une réponse avec status 400 et un message d'erreur
+    }
+
+    try {
+
+        const updatedRecord = { //on met à jours le message du post
+            message: req.body.message
+        }
+
+        await postModel.findByIdAndUpdate( //on cherche le post avec son id et on met à jours
+            req.params.id, //on capte l'id depuis les params
+            { $set: updatedRecord },
+            { new: true }
+        )
+        resp.status(200).json({ //on renvoi une réponse avec status 200 et le message de succès
+            message: 'Post mis à jour avec succès',
+            post: updatedRecord
+        })
+    } catch (error) {
+        console.log(error)
+        resp.status(500).send(error)
+    }
+}
+
+
+
+//methode pour supprimer les posts
+module.exports.deletePost = async (req, resp) => {
+    const id = req.params.id
+    if (!ObjectId.isValid(id)) { //si l'id n'est pas valide
+        console.log('ID non reconnu : ' + id); //affiche dans la console l'id non reconnu
+        return resp.status(400).send('ID introuvable' + id) //renvoi une réponse avec status 400 et un message d'erreur
+    }
+
+    try {
+        const postDelete = await postModel.findByIdAndDelete(id).exec(); //cherche l'utilisateur par son id et le supprime
+
+        if (!postDelete) {
+            return resp.status(404).send("Ce post n'existe pas !");
+        }
+        console.log('Post supprimé :', postDelete); //affiche dans la console le post supprimé
+        resp.status(200).json({
+            message: 'Post supprimé',
+            post: postDelete
+        }) //renvoi une réponse avec status 200 et un message de confirmation de suppression
+    } catch (error) {
+        console.error('Erreur serveur dans la supression du post:', error);
+        resp.status(500).json({ message: error.message || 'Erreur serveur inconnue' });
+    }
+}
