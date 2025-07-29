@@ -38,7 +38,7 @@ module.exports.createPost = async (req, resp) => {
 //methode pour lire les posts
 module.exports.readPost = async (req, resp) => {
     try {
-        const posts = await postModel.find() //dans le document de PostModel, tu me find et me recupère tout les posts
+        const posts = await postModel.find().sort({createdAt : -1}) //dans le document de PostModel, tu me find et me recupère tout les posts, par ordre de création décroissant
         resp.status(200).json(posts) //tu me renvoi une response avec status 200 et les datas des users en json
     } catch (error) {
         console.log(error)
@@ -220,7 +220,7 @@ module.exports.commentPost = async (req, resp) => {
                         commenterId: req.body.commenterId, //id de la personne qui commente
                         commenterPseudo: req.body.commenterPseudo, //pseudo de la personne qui commente
                         commenterText: req.body.commenterText, //contenue du commentaire
-                        timestamps: new Date().getTime() //on peut pas généré un timestamps directement dans un sous documents, raison pour lequel on le force avec la fonction Date de js
+                        // timestamps: new Date().getTime() //on peut pas généré un timestamps directement dans un sous documents, raison pour lequel on le force avec la fonction Date de js
                     }
                 }
             },

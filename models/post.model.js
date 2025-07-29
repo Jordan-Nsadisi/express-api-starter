@@ -29,7 +29,10 @@ const PostSchema = new mongoose.Schema(
                     commenterId: String,
                     commenterPseudo: String,
                     commenterText: String,
-                    timestamps: Number
+                    createdAt: {
+                        type: Date,
+                        default: Date.now
+                    }
                 }
             ],
             require: true
