@@ -136,7 +136,8 @@ module.exports.likePost = async (req, resp) => {
         //on ajoute l'id du post dans le tableau likes du user
         await userModel.findByIdAndUpdate(
             userId,
-            { $addToSet: { likes: postId } }
+            { $addToSet: { likes: postId } },
+            { new: true }
         )
 
         return resp.status(200).json({
