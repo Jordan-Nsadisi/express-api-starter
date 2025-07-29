@@ -38,7 +38,7 @@ module.exports.createPost = async (req, resp) => {
 //methode pour lire les posts
 module.exports.readPost = async (req, resp) => {
     try {
-        const posts = await postModel.find().sort({createdAt : -1}) //dans le document de PostModel, tu me find et me recupère tout les posts, par ordre de création décroissant
+        const posts = await postModel.find().sort({ createdAt: -1 }) //dans le document de PostModel, tu me find et me recupère tout les posts, par ordre de création décroissant
         resp.status(200).json(posts) //tu me renvoi une response avec status 200 et les datas des users en json
     } catch (error) {
         console.log(error)
@@ -238,3 +238,32 @@ module.exports.commentPost = async (req, resp) => {
     }
 }
 
+
+//methode pour editer un commentaire
+module.exports.editCommentPost = async (req, resp) => {
+    const postId = req.params.id //on capte l'id du post
+    const userId = req.body.commenterId //on capte l'id du user qui a commenter
+    if (!ObjectId.isValid(postId) || !ObjectId.isValid(userId)) { //si l'id du post ou du  user n'est pas valide
+        console.log('ID non reconnu : ' + postId || userId); //affiche dans la console l'id non reconnu
+        return resp.status(400).json({
+            status: 400,
+            error: 'ID invalide',
+            details: {
+                postId,
+                userId
+            }
+        }) //renvoi une réponse avec status 400 et un message d'erreur
+    }
+
+    try {
+
+        const updatedCommentPost = await postModel.findByIdAndUpdate(
+            postId, //l'id du post
+            
+        )
+
+    } catch (error) {
+        console.error('Erreur serveur dans followUser:', error);
+        resp.status(500).json({ message: error.message || 'Erreur serveur inconnue' })
+    }
+}
