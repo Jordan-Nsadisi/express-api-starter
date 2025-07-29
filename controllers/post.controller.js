@@ -192,3 +192,49 @@ module.exports.unLikePost = async (req, resp) => {
         resp.status(500).json({ message: error.message || 'Erreur serveur inconnue' })
     }
 }
+
+
+
+//methode pour commenter un post
+module.exports.commentPost = async (req, resp) => {
+    const postId = req.params.id //on capte l'id du post
+    const userId = req.body.commenterId //on capte l'id du user qui a commenter
+    if (!ObjectId.isValid(postId) || !ObjectId.isValid(userId)) { //si l'id du post ou du  user n'est pas valide
+        console.log('ID non reconnu : ' + postId || userId); //affiche dans la console l'id non reconnu
+        return resp.status(400).json({
+            status: 400,
+            error: 'ID invalide',
+            details: {
+                postId,
+                userId
+            }
+        }) //renvoi une réponse avec status 400 et un message d'erreur
+    }
+
+    try {
+        const postComment = await postModel.findByIdAndUpdate(
+            postId,
+            {
+                $push: { //on ajoute un commentaire dans le tableau comments du post
+                    comments: {
+                        commenterId: req.body.commenterId, //id de la personne qui commente
+                        commenterPseudo: req.body.commenterPseudo, //pseudo de la personne qui commente
+                        commenterText: req.body.commenterText, //contenue du commentaire
+                        timestamps: new Date().getTime() //on peut pas généré un timestamps directement dans un sous documents, raison pour lequel on le force avec la fonction Date de js
+                    }
+                }
+            },
+            { new: true }
+        )
+
+        return resp.status(200).json({
+            message: 'Commentaire ajouté avec succès',
+            post: postComment
+        });
+
+    } catch (error) {
+        console.error('Erreur serveur dans followUser:', error);
+        resp.status(500).json({ message: error.message || 'Erreur serveur inconnue' })
+    }
+}
+
