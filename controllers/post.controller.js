@@ -127,7 +127,7 @@ module.exports.likePost = async (req, resp) => {
     try {
 
         //on ajoute l'id du user dans le tableau likers du post
-        const likedPost =await postModel.findByIdAndUpdate(
+        const likedPost = await postModel.findByIdAndUpdate(
             postId,
             { $addToSet: { likers: userId } },
             { new: true }
@@ -142,7 +142,7 @@ module.exports.likePost = async (req, resp) => {
         return resp.status(200).json({
             message: 'Post liké avec succès',
             post: likedPost
-        }); 
+        });
     } catch (error) {
         console.error('Erreur serveur dans followUser:', error);
         resp.status(500).json({ message: error.message || 'Erreur serveur inconnue' })
@@ -150,3 +150,44 @@ module.exports.likePost = async (req, resp) => {
 }
 
 
+//methode pour unliker un post
+module.exports.unLikePost = async (req, resp) => {
+    const postId = req.params.id //on capte l'id du post
+    const userId = req.body.id //on capte l'id du user qui a poster
+    if (!ObjectId.isValid(postId) || !ObjectId.isValid(userId)) { //si l'id du post ou du  user n'est pas valide
+        console.log('ID non reconnu : ' + postId || userId); //affiche dans la console l'id non reconnu
+        return resp.status(400).json({
+            status: 400,
+            error: 'ID invalide',
+            details: {
+                postId,
+                userId
+            }
+        }) //renvoi une réponse avec status 400 et un message d'erreur
+    }
+
+    try {
+
+        //on retire l'id du user dans le tableau likers du post
+        const likedPost = await postModel.findByIdAndUpdate(
+            postId,
+            { $pull: { likers: userId } },
+            { new: true }
+        )
+
+        //on retire l'id du post dans le tableau likes du user
+        await userModel.findByIdAndUpdate(
+            userId,
+            { $pull: { likes: postId } },
+            { new: true }
+        )
+
+        return resp.status(200).json({
+            message: 'Post unliké avec succès',
+            post: likedPost
+        });
+    } catch (error) {
+        console.error('Erreur serveur dans followUser:', error);
+        resp.status(500).json({ message: error.message || 'Erreur serveur inconnue' })
+    }
+}
