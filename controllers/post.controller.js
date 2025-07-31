@@ -244,15 +244,16 @@ module.exports.editCommentPost = async (req, resp) => {
     const { id: postId } = req.params; // ID du post
     const {
         commentId, // ID du commentaire à modifier
-        commenterText // Nouveau texte du commentaire
+        commenterText, // Nouveau texte du commentaire
+        userId // <-- On récupère aussi l'utilisateur connecté (propriétaire du commentaire)
     } = req.body; // Extraction des données du corps de la requête
 
     // Vérification des IDs
-    if (!ObjectId.isValid(postId) || !ObjectId.isValid(commentId)) {
+    if (!ObjectId.isValid(postId) || !ObjectId.isValid(commentId) || !ObjectId.isValid(userId)) { // Si l'un des IDs n'est pas valide
         return resp.status(400).json({
             status: 400,
             error: 'ID invalide',
-            details: { postId, commentId }
+            details: { postId, commentId, userId }
         });
     }
 
@@ -264,6 +265,11 @@ module.exports.editCommentPost = async (req, resp) => {
         // Trouver le commentaire à modifier
         const comment = post.comments.id(commentId); // Utilisation de la méthode id pour trouver le commentaire
         if (!comment) return resp.status(404).send('Commentaire introuvable');
+
+        // Vérification que l'auteur du commentaire correspond à l'utilisateur
+        if (comment.commenterId.toString() !== userId.toString()) { // Si l'ID de l'utilisateur qui modifie le commentaire n'est pas le même que celui du commentaire, on les convertit en string pour comparer parce qu'ils sont de type ObjectId
+            return resp.status(403).json({ message: "Accès refusé : vous n'êtes pas l'auteur de ce commentaire." });
+        }
 
         // Modifier le texte du commentaire
         comment.commenterText = commenterText; // Mise à jour du texte du commentaire
