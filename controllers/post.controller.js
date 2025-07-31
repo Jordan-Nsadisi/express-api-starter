@@ -239,31 +239,41 @@ module.exports.commentPost = async (req, resp) => {
 }
 
 
-//methode pour editer un commentaire
+// Méthode pour éditer un commentaire
 module.exports.editCommentPost = async (req, resp) => {
-    const postId = req.params.id //on capte l'id du post
-    const userId = req.body.commenterId //on capte l'id du user qui a commenter
-    if (!ObjectId.isValid(postId) || !ObjectId.isValid(userId)) { //si l'id du post ou du  user n'est pas valide
-        console.log('ID non reconnu : ' + postId || userId); //affiche dans la console l'id non reconnu
+    const { id: postId } = req.params; // ID du post
+    const {
+        commentId, // ID du commentaire à modifier
+        commenterText // Nouveau texte du commentaire
+    } = req.body; // Extraction des données du corps de la requête
+
+    // Vérification des IDs
+    if (!ObjectId.isValid(postId) || !ObjectId.isValid(commentId)) {
         return resp.status(400).json({
             status: 400,
             error: 'ID invalide',
-            details: {
-                postId,
-                userId
-            }
-        }) //renvoi une réponse avec status 400 et un message d'erreur
+            details: { postId, commentId }
+        });
     }
 
     try {
+        // Récupérer le post
+        const post = await postModel.findById(postId);
+        if (!post) return resp.status(404).send('Post introuvable');
 
-        const updatedCommentPost = await postModel.findByIdAndUpdate(
-            postId, //l'id du post
-            
-        )
+        // Trouver le commentaire à modifier
+        const comment = post.comments.id(commentId); // Utilisation de la méthode id pour trouver le commentaire
+        if (!comment) return resp.status(404).send('Commentaire introuvable');
+
+        // Modifier le texte du commentaire
+        comment.commenterText = commenterText; // Mise à jour du texte du commentaire
+
+        // Sauvegarder le post
+        await post.save();
+        return resp.status(200).json({ message: 'Commentaire modifié', post });
 
     } catch (error) {
-        console.error('Erreur serveur dans followUser:', error);
-        resp.status(500).json({ message: error.message || 'Erreur serveur inconnue' })
+        console.error('Erreur serveur dans editCommentPost:', error);
+        resp.status(500).json({ message: error.message || 'Erreur serveur inconnue' });
     }
 }
