@@ -283,3 +283,43 @@ module.exports.editCommentPost = async (req, resp) => {
         resp.status(500).json({ message: error.message || 'Erreur serveur inconnue' });
     }
 }
+
+
+//methode de suppression d'un commentaire sur un post
+module.exports.deleteCommentPost = async (req, resp) => {
+    const { id: postId } = req.params;
+    const { commentId, userId } = req.body;
+
+    if (!ObjectId.isValid(postId) || !ObjectId.isValid(commentId) || !ObjectId.isValid(userId)) {
+        return resp.status(400).json({
+            status: 400,
+            error: 'ID invalide',
+            details: { postId, commentId, userId }
+        });
+    }
+
+    try {
+        const post = await postModel.findById(postId);
+        if (!post) return resp.status(404).send('Post introuvable');
+
+        const comment = post.comments.id(commentId);
+        if (!comment) return resp.status(404).send('Commentaire introuvable');
+
+        // Vérifie que c'est bien l'auteur du commentaire
+        if (comment.commenterId.toString() !== userId) {
+            return resp.status(403).json({ error: "Vous n'avez pas le droit de supprimer ce commentaire" });
+        }
+
+        // Supprimer le commentaire du tableau
+        post.comments = post.comments.filter(c => c._id.toString() !== commentId); // on filtre les commentaires pour exclure celui à supprimer
+
+        // Sauvegarder le post après suppression
+        await post.save();
+
+        return resp.status(200).json({ message: 'Commentaire supprimé avec succès', post });
+        
+    } catch (error) {
+        console.error('Erreur dans deleteCommentPost:', error);
+        resp.status(500).json({ message: error.message || 'Erreur serveur inconnue' });
+    }
+};

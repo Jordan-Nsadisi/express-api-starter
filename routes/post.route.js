@@ -12,7 +12,7 @@ router.patch('/unlike-post/:id', postController.unLikePost) //route pour unliker
 //routes pour les commentaires sur les posts
 router.patch('/comment-post/:id', postController.commentPost) //route pour commenter un post
 router.patch('/edit-comment-post/:id', postController.editCommentPost) //route pour éditer un commentaire sur un post
-// router.patch('/delete-comment-post/:id', postController.deleteCommentPost) //route pour supprimer un commentaire sur un post
+router.patch('/delete-comment-post/:id', postController.deleteCommentPost) //route pour supprimer un commentaire sur un post
 
 
 
