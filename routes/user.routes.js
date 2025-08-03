@@ -2,6 +2,7 @@
 const router = require('express').Router(); // Importation du routeur express
 const authController = require('../controllers/auth.controller.js'); // Importation du contrôleur d'authentification
 const userController = require('../controllers/user.controller.js') // Importation du contrôleur crud des utilisateurs
+const uploadController = require('../controllers/upload.controller.js')
 
 //auth
 router.post('/register', authController.signUp); // Route url pour l'inscription des utilisateurs
@@ -15,5 +16,8 @@ router.put('/:id', userController.updateUser) //route pour metrre à jour un use
 router.delete('/:id', userController.deleteUser) //route pour supprimer un user
 router.patch('/follow/:id', userController.followUser) //route pour suivre un user
 router.patch('/unfollow/:id', userController.unFollowUser) //route de-suivre un user
+
+//upload
+router.put('/upload', , uploadController.uploadProfil) //route pour la photo de profile
 
 module.exports = router; // Exportation du routeur pour l'utiliser dans le fichier server.js
