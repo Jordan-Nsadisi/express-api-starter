@@ -49,6 +49,7 @@ module.exports.createPost = async (req, resp) => {
         {
             // posterId: id, //id du posteur
             message: message,
+            picture: req.file !== null ? "./uploads/posts/" + fileName : "",
             video: video,
             likers: [],
             comments: []
