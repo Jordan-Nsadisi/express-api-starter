@@ -8,20 +8,28 @@ const pipeline = promisify(require('stream').pipeline); //utilisation de pipelin
 
 module.exports.uploadProfil = async (req, resp) => { //fonction pour uploader la photo de profil
     try {
-        if (req.file.detectedMimeType !== "image/jpg" && req.file.detectedMimeType !== "image/png" && req.file.detectedMimeType !== "image/jpeg") { // Vérification du type de fichier
+        if (req.file.mimetype !== "image/jpg" && req.file.mimetype !== "image/png" && req.file.mimetype !== "image/jpeg") { // Vérification du type de fichier
             throw new Error('Invalid file type'); // Si le type de fichier n'est pas valide, on lance une erreur
         }
 
-        if (req.file.size > 500000) { // Vérification de la taille du fichier
+        if (req.file.size > 5242880) { // Vérification de la taille du fichier
             throw new Error('File size too large'); // Si la taille du fichier est trop grande, on lance une erreur
         }
 
+        console.log("Fichier reçu :", req.file);
+
     } catch (err) {
         const errors = uploadErrors //fonction de gestion des erreurs
-        resp.status(400).json({ errors });
+        console.log(errors(err)); // Affichage des erreurs dans la console
+        return resp.status(400).send(errors(err)); // Envoie une réponse avec le statut 400 et les erreurs
     }
 
     const fileName = req.body.name + Date.now() + '.jpg'; // Récupération du nom du fichier depuis le corps de la requête, date actuelle et extension jpg, cela permet de créer un nom de fichier unique et pendant la mis a jour de la photo de profil, on ne peut pas avoir deux fois le même nom de fichier. du coup on ajoute la date actuelle pour éviter les doublons
+
+    //verification du fichier si existant
+    if (!req.file) {
+        return resp.status(400).json({ message: "Aucun fichier reçu." });
+    }
 
     //creation du fichier dans le système
     await pipeline( // Utilisation de pipeline pour gérer le flux de données
