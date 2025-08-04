@@ -4,6 +4,8 @@ const { dirname } = require('path');
 const { promisify } = require('util'); //import du module util pour utiliser les promesses
 const { uploadErrors } = require('../utils/errors.utils');
 const pipeline = promisify(require('stream').pipeline); //utilisation de pipeline pour gérer les flux de données
+const stream = require('stream');
+
 
 
 module.exports.uploadProfil = async (req, resp) => { //fonction pour uploader la photo de profil
@@ -32,10 +34,11 @@ module.exports.uploadProfil = async (req, resp) => { //fonction pour uploader la
     }
 
     //creation du fichier dans le système
-    await pipeline( // Utilisation de pipeline pour gérer le flux de données
-        req.file.stream, // Flux de données du fichier uploadé
-        fs.createWriteStream(`${__dirname}/../client/public/uploads/profil/${fileName}`) // Création du flux de données pour écrire le fichier dans le dossier specifier
+    await pipeline(
+        stream.Readable.from(req.file.buffer),
+        fs.createWriteStream(`${__dirname}/../client/public/uploads/profil/${fileName}`)
     );
+
 
 
     //envoie du chemin dans la base de donnée
