@@ -26,7 +26,10 @@ module.exports.uploadProfil = async (req, resp) => { //fonction pour uploader la
         return resp.status(400).send(errors(err)); // Envoie une réponse avec le statut 400 et les erreurs
     }
 
-    const fileName = req.body.name + Date.now() + '.jpg'; // Récupération du nom du fichier depuis le corps de la requête, date actuelle et extension jpg, cela permet de créer un nom de fichier unique et pendant la mis a jour de la photo de profil, on ne peut pas avoir deux fois le même nom de fichier. du coup on ajoute la date actuelle pour éviter les doublons
+    const fileName = req.body.name + '.jpg'; // Récupération du nom du fichier depuis le corps de la requête, date actuelle et extension jpg, cela permet de créer un nom de fichier unique et pendant la mis a jour de la photo de profil, on ne peut pas avoir deux fois le même nom de fichier. du coup on ajoute la date actuelle pour éviter les doublons
+    // const filename = req.params.id + '.jpg'; // Récupération de l'ID de l'utilisateur depuis les paramètres de la requête, cela permet de créer un nom de fichier unique pour chaque utilisateur. pour un frontend, on peut utiliser le nom de l'utilisateur ou un identifiant unique
+    // const fileName = req.user.id + ".jpg"; // si tu as `req.user` injecté par un middleware d'auth
+
 
     //verification du fichier si existant
     if (!req.file) {
