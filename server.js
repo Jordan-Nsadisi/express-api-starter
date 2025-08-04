@@ -7,7 +7,20 @@ const cookieParser = require('cookie-parser');
 require('dotenv').config({ path: './config/.env' }); //importation du module dotenv pour gérer les variables d'environnement
 require('./config/db'); //importation du fichier de configuration de la base de données
 const { checkUser, requireAuth } = require('./middleware/auth.middleware.js') //importation du middleware d'authentification
+const cors = require('cors') //importation du module cors
 const app = express(); //création de l'application express
+
+
+const corsOptions = {
+    origin: process.env.CLIENT_URL,
+    Credential: true,
+    'allowedHeaders': ['sessionId', 'content-Type'],
+    'exposedHeaders': ['sessionId'],
+    'methodes': 'GET, HEAD, PUT, PATCH, POST, DELETE',
+    'preflightContinue': false
+}
+
+app.use(cors(corsOptions))
 
 // middleware pour lire les données JSON et formulaire
 app.use(express.json()); // pour parser les données JSON
