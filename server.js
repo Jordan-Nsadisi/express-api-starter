@@ -13,11 +13,13 @@ const app = express(); //création de l'application express
 
 const corsOptions = {
     origin: process.env.CLIENT_URL,
+    maxAge: 86400,  // 24 heures en secondes, Pourquoi c’est utile ? Dans une SPA (ex: React, Vue), si tu fais souvent des appels PUT ou DELETE, sans maxAge, le navigateur renvoie une OPTIONS avant chaque requête. Avec maxAge, le navigateur dit : "Je me souviens, le serveur a dit que c’était bon, pas besoin de redemander à chaque fois."
     credentials: true, // Permet d'envoyer des cookies avec les requêtes
     allowedHeaders: ['sessionId', 'content-Type'], //"Authorization" est important pour les tokens
     exposedHeaders: ['sessionId'],
     methods: ['GET', 'HEAD', 'PUT', 'PATCH', 'POST', 'DELETE'],
-    preflightContinue: false
+    preflightContinue: false,
+    // optionsSuccessStatus: 200   // pour compatibilité IE11 sur des navigateur des télévisions par exemples des requêtes préliminaires
 }
 
 app.use(cors(corsOptions))
