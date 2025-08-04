@@ -41,3 +41,13 @@ module.exports.signInErrors = (err) => {
 
     return errors
 }
+
+
+//erreurs lors de l'ajout du photo de profile
+module.exports.uploadErrors = (err) => {
+    let errors = { format: "", maxSize: "" }
+
+    if (err.message.includes("Invalid file type")) errors.format = "Format incompatible"
+
+    if (err.message.includes("File size too large")) errors.maxSize = "Le fichier depasse 500ko"
+}
