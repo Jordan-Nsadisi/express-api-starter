@@ -1,5 +1,11 @@
 const postModel = require('../models/post.model') //import du model post
-const userModel = require('../models/user.model') //import du model user
+const userModel = require('../models/user.model'); //import du model user
+const fs = require('fs'); //import du module fs pour manipuler les fichiers
+const { dirname } = require('path');
+const { promisify } = require('util'); //import du module util pour utiliser les promesses
+const { uploadErrors } = require('../utils/errors.utils');
+const pipeline = promisify(require('stream').pipeline); //utilisation de pipeline pour gérer les flux de données
+const stream = require('stream');
 const ObjectId = require('mongoose').Types.ObjectId //controle des Id reconnue par la bd
 
 
@@ -8,6 +14,36 @@ module.exports.createPost = async (req, resp) => {
 
     const { id } = req.params //recupère l'id du user qui a fais le post
     const { posterId, message, video } = req.body // Extraction des données de l'utilisateur depuis le corps de la requête
+
+    let fileName; //on itilitialise la variable
+
+    if (req.file !== null) { // sin'est pas null
+        try {
+            if (req.file.mimetype !== "image/jpg" && req.file.mimetype !== "image/png" && req.file.mimetype !== "image/jpeg") { // Vérification du type de fichier
+                throw new Error('Invalid file type'); // Si le type de fichier n'est pas valide, on lance une erreur
+            }
+
+            if (req.file.size > 5242880) { // Vérification de la taille du fichier
+                throw new Error('File size too large'); // Si la taille du fichier est trop grande, on lance une erreur
+            }
+
+            console.log("Fichier reçu :", req.file);
+
+        } catch (err) {
+            const errors = uploadErrors //fonction de gestion des erreurs
+            console.log(errors(err)); // Affichage des erreurs dans la console
+            return resp.status(400).send(errors(err)); // Envoie une réponse avec le statut 400 et les erreurs
+        }
+
+        fileName = posterId + Date.now() + '.jpg' //id de la personne qui a poster + la date actuel
+
+        //creation du fichier dans le système
+        await pipeline(
+            stream.Readable.from(req.file.buffer),
+            fs.createWriteStream(`${__dirname}/../client/public/uploads/posts/${fileName}`)
+        );
+    }
+
 
     const newPost = new postModel( //creation d'une nouvelle instance avant stockage
         {
@@ -317,7 +353,7 @@ module.exports.deleteCommentPost = async (req, resp) => {
         await post.save();
 
         return resp.status(200).json({ message: 'Commentaire supprimé avec succès', post });
-        
+
     } catch (error) {
         console.error('Erreur dans deleteCommentPost:', error);
         resp.status(500).json({ message: error.message || 'Erreur serveur inconnue' });
