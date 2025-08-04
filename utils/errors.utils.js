@@ -50,4 +50,6 @@ module.exports.uploadErrors = (err) => {
     if (err.message.includes("Invalid file type")) errors.format = "Format incompatible"
 
     if (err.message.includes("File size too large")) errors.maxSize = "Le fichier depasse 500ko"
+
+    return errors
 }
