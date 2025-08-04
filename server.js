@@ -13,11 +13,11 @@ const app = express(); //création de l'application express
 
 const corsOptions = {
     origin: process.env.CLIENT_URL,
-    Credential: true,
-    'allowedHeaders': ['sessionId', 'content-Type'],
-    'exposedHeaders': ['sessionId'],
-    'methodes': 'GET, HEAD, PUT, PATCH, POST, DELETE',
-    'preflightContinue': false
+    credentials: true, // Permet d'envoyer des cookies avec les requêtes
+    allowedHeaders: ['sessionId', 'content-Type'], //"Authorization" est important pour les tokens
+    exposedHeaders: ['sessionId'],
+    methods: ['GET', 'HEAD', 'PUT', 'PATCH', 'POST', 'DELETE'],
+    preflightContinue: false
 }
 
 app.use(cors(corsOptions))
