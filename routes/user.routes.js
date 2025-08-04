@@ -20,6 +20,6 @@ router.patch('/follow/:id', userController.followUser) //route pour suivre un us
 router.patch('/unfollow/:id', userController.unFollowUser) //route de-suivre un user
 
 //upload
-router.put('/upload', upload.single('file'), uploadController.uploadProfil) //route pour la photo de profile
+router.post('/upload', upload.single('file'), uploadController.uploadProfil) //route pour la photo de profile
 
 module.exports = router; // Exportation du routeur pour l'utiliser dans le fichier server.js
